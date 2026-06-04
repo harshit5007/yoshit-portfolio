@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work — Yoshit</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:2.5rem}
+.filter-bar .fl{font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-right:.5rem}
+.filter-btn{font-size:.75rem;font-weight:600;padding:.45rem 1.1rem;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text2);transition:all .2s;cursor:pointer}
+.filter-btn:hover,.filter-btn.active{background:var(--accent);color:var(--white);border-color:var(--accent)}
+.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.work-card{border-radius:8px;overflow:hidden;border:1px solid var(--border);background:var(--bg2);cursor:pointer;transition:transform .3s var(--ease),border-color .3s}
+.work-card:hover{transform:translateY(-5px);border-color:var(--border2)}
+.work-thumb{height:240px;position:relative;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:4rem;font-weight:800;color:rgba(255,255,255,.05)}
+.work-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.work-card:hover .work-thumb img{transform:scale(1.06)}
+.work-thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);display:flex;align-items:center;justify-content:center;transition:background .3s}
+.work-card:hover .work-thumb-overlay{background:rgba(0,0,0,.5)}
+.play-icon{width:52px;height:52px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);transition:all .3s var(--ease)}
+.work-card:hover .play-icon{opacity:1;transform:scale(1)}
+.play-icon svg{width:20px;height:20px;fill:white;margin-left:3px}
+.view-icon{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);transition:all .3s var(--ease);font-size:1.2rem}
+.work-card:hover .view-icon{opacity:1;transform:scale(1)}
+.video-badge{position:absolute;top:.75rem;left:.75rem;background:var(--accent);color:white;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.22rem .55rem;border-radius:3px;display:flex;align-items:center;gap:.3rem}
+.work-info{padding:1rem 1.1rem 1.25rem}
+.work-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem}
+.work-cat{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.work-year{font-size:.72rem;color:var(--text3)}
+.work-title{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
+.work-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{font-size:.65rem;font-weight:500;padding:.18rem .55rem;border-radius:999px;background:var(--bg);color:var(--text3);border:1px solid var(--border)}
+.no-results{text-align:center;padding:5rem 0;color:var(--text3);font-size:.9rem}
+
+/* YOUTUBE REDIRECT OVERLAY (shown on video card click) */
+.yt-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:2rem}
+.yt-overlay.open{opacity:1;pointer-events:auto}
+.yt-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;width:100%;max-width:520px;padding:2rem;text-align:center;transform:scale(.95);transition:transform .3s var(--ease)}
+.yt-overlay.open .yt-box{transform:scale(1)}
+.yt-thumb-wrap{position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;margin-bottom:1.5rem;background:var(--bg3);cursor:pointer}
+.yt-thumb-wrap img{width:100%;height:100%;object-fit:cover}
+.yt-play-btn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);transition:background .2s}
+.yt-play-btn:hover{background:rgba(0,0,0,.5)}
+.yt-play-circle{width:64px;height:64px;border-radius:50%;background:#ff0000;display:flex;align-items:center;justify-content:center}
+.yt-play-circle svg{width:26px;height:26px;fill:white;margin-left:4px}
+.yt-title{font-family:var(--font-head);font-size:1.3rem;font-weight:700;margin-bottom:.5rem}
+.yt-desc{font-size:.88rem;color:var(--text2);margin-bottom:1.5rem;line-height:1.6}
+.yt-actions{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.yt-close{position:absolute;top:1rem;right:1rem;font-size:.78rem;font-weight:600;color:var(--text3);cursor:pointer;background:var(--bg3);border:1px solid var(--border);padding:.35rem .75rem;border-radius:4px;transition:color .2s}
+.yt-close:hover{color:var(--text)}
+
+/* IMAGE LIGHTBOX */
+.lb-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:3000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:2rem}
+.lb-overlay.open{opacity:1;pointer-events:auto}
+.lb-img{max-width:90vw;max-height:85vh;object-fit:contain;border-radius:4px;transform:scale(.95);transition:transform .3s var(--ease)}
+.lb-overlay.open .lb-img{transform:scale(1)}
+.lb-close{position:absolute;top:1.5rem;right:1.5rem;font-size:.8rem;font-weight:600;color:var(--text2);cursor:pointer;background:var(--bg3);border:1px solid var(--border);padding:.4rem .9rem;border-radius:4px;transition:color .2s}
+.lb-close:hover{color:var(--text)}
+.lb-caption{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:.6rem 1.5rem;border-radius:999px;font-size:.82rem;color:var(--text2);white-space:nowrap}
+
+@media(max-width:900px){.work-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.work-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="container">
+  <a class="nav-logo" href="../index.html">Yoshit<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="work.html">Work</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="nav-cta">Hire Me</a></li>
+  </ul>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+</div></nav>
+
+<div class="page-hero"><div class="container">
+  <p class="page-hero-label">Portfolio</p>
+  <h1 class="page-hero-title fade-up">My Work</h1>
+  <p class="page-hero-sub fade-up" style="animation-delay:.15s">Graphic design, brand identities, product ads, and video edits — click any project to view it.</p>
+</div></div>
+
+<section class="section"><div class="container">
+  <div class="filter-bar reveal">
+    <span class="fl">Filter:</span>
+    <button class="filter-btn active" data-cat="All">All</button>
+    <button class="filter-btn" data-cat="Branding">Branding</button>
+    <button class="filter-btn" data-cat="Advertisement">Ads</button>
+    <button class="filter-btn" data-cat="Video Editing">Video</button>
+    <button class="filter-btn" data-cat="Graphic Design">Graphic</button>
+  </div>
+  <div class="work-grid" id="work-grid"></div>
+</div></section>
+
+<!-- YouTube redirect overlay -->
+<div class="yt-overlay" id="yt-overlay">
+  <div class="yt-box">
+    <button class="yt-close" onclick="closeYt()">✕ Close</button>
+    <div class="yt-thumb-wrap" id="yt-thumb-wrap" onclick="openYtLink()">
+      <img id="yt-thumb-img" src="" alt="">
+      <div class="yt-play-btn">
+        <div class="yt-play-circle">
+          <svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="yt-title" id="yt-title"></div>
+    <p class="yt-desc" id="yt-desc"></p>
+    <div class="yt-actions">
+      <button class="btn btn-accent" onclick="openYtLink()">▶ Watch on YouTube</button>
+      <button class="btn btn-outline" onclick="closeYt()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image lightbox -->
+<div class="lb-overlay" id="lb-overlay" onclick="closeLb()">
+  <button class="lb-close" onclick="closeLb()">✕ Close</button>
+  <img class="lb-img" id="lb-img" src="" alt="">
+  <div class="lb-caption" id="lb-caption"></div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-inner">
+  <div class="footer-logo">Yoshit<span>.</span></div>
+  <ul class="footer-links"><li><a href="../index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+  <p class="footer-copy">© 2024 Yoshit.</p>
+</div></div></footer>
+
+<script src="../js/data.js"></script>
+<script src="../js/main.js"></script>
+<script>
+let activeFilter='All';
+let currentYtUrl='';
+
+function renderWork(){
+  const projects=getProjects();
+  const filtered=activeFilter==='All'?projects:projects.filter(p=>p.category===activeFilter);
+  const grid=document.getElementById('work-grid');
+  if(!filtered.length){grid.innerHTML='<div class="no-results">No projects in this category yet.</div>';return;}
+  grid.innerHTML=filtered.map(p=>{
+    const isVideo=p.type==='video';
+    const thumb=p.img?p.img:(isVideo&&p.ytUrl?getYtThumb(p.ytUrl):'');
+    return `<div class="work-card reveal" onclick="${isVideo?`openYt(${p.id})`:`openLb('${p.img||''}','${p.title}')`}">
+      <div class="work-thumb" style="background:${p.color||'var(--bg3)'}">
+        ${thumb?`<img src="${thumb}" alt="${p.title}" loading="lazy">`:''}
+        <div class="work-thumb-overlay">
+          ${isVideo?'<div class="play-icon"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></div>':'<div class="view-icon">🔍</div>'}
+        </div>
+        ${isVideo?'<div class="video-badge"><svg width="9" height="9" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>Video</div>':''}
+      </div>
+      <div class="work-info">
+        <div class="work-meta"><span class="work-cat">${p.category}</span><span class="work-year">${p.year}</span></div>
+        <div class="work-title">${p.title}</div>
+        <div class="work-tags">${(p.tags||[]).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.reveal:not(.visible)').forEach(el=>ro.observe(el));
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    this.classList.add('active');
+    activeFilter=this.dataset.cat;
+    renderWork();
+  });
+});
+
+// YouTube overlay
+function openYt(id){
+  const p=getProjects().find(x=>x.id==id);if(!p||!p.ytUrl)return;
+  currentYtUrl=p.ytUrl;
+  const thumb=getYtThumb(p.ytUrl)||'';
+  document.getElementById('yt-thumb-img').src=thumb;
+  document.getElementById('yt-title').textContent=p.title;
+  document.getElementById('yt-desc').textContent=p.description||'';
+  document.getElementById('yt-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeYt(){document.getElementById('yt-overlay').classList.remove('open');document.body.style.overflow='';currentYtUrl='';}
+function openYtLink(){if(currentYtUrl)window.open(currentYtUrl,'_blank');}
+document.getElementById('yt-overlay').addEventListener('click',function(e){if(e.target===this)closeYt();});
+
+// Image lightbox
+function openLb(src,title){
+  if(!src)return;
+  document.getElementById('lb-img').src=src;
+  document.getElementById('lb-caption').textContent=title;
+  document.getElementById('lb-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeLb(){document.getElementById('lb-overlay').classList.remove('open');document.body.style.overflow='';}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeYt();closeLb();}});
+renderWork();
+</script>
+</body>
+</html>

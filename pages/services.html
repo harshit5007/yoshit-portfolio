@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Services — Yoshit</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.services-list{display:flex;flex-direction:column;gap:1px;background:var(--border)}
+.svc-row{background:var(--bg2);display:grid;grid-template-columns:64px 1fr auto;gap:2rem;padding:2.5rem 2rem;align-items:start;transition:background .2s}
+.svc-row:hover{background:var(--bg3)}
+.svc-num{font-family:var(--font-head);font-size:2.5rem;font-weight:800;color:var(--border2);line-height:1}
+.svc-body{}
+.svc-head{display:flex;align-items:center;gap:1rem;margin-bottom:.75rem;flex-wrap:wrap}
+.svc-title{font-family:var(--font-head);font-size:1.5rem;font-weight:700}
+.svc-popular{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:rgba(255,107,53,.15);color:var(--accent);padding:.2rem .6rem;border-radius:3px}
+.svc-desc{font-size:.95rem;color:var(--text2);line-height:1.8;max-width:620px;margin-bottom:1.25rem}
+.svc-includes{}
+.svc-includes h4{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.6rem}
+.svc-items{display:flex;flex-wrap:wrap;gap:.4rem}
+.svc-item{font-size:.75rem;font-weight:500;padding:.28rem .7rem;border-radius:3px;background:var(--bg);color:var(--text2);border:1px solid var(--border)}
+.svc-price{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--text2);white-space:nowrap;padding-top:.3rem}
+/* PROCESS */
+.process-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:2.5rem}
+.pstep{padding:2rem;border:1px solid var(--border);border-radius:8px;background:var(--bg2);position:relative}
+.pstep-num{font-family:var(--font-head);font-size:3.5rem;font-weight:800;color:var(--border);line-height:1;margin-bottom:.75rem}
+.pstep-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.pstep-desc{font-size:.88rem;color:var(--text2);line-height:1.7}
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-top:2.5rem}
+.faq-item{background:var(--bg2)}
+.faq-q{display:flex;justify-content:space-between;align-items:center;padding:1.25rem 1.5rem;cursor:pointer;font-weight:600;font-size:.95rem;transition:color .2s;gap:1rem}
+.faq-q:hover{color:var(--accent)}
+.faq-icon{font-size:1.2rem;flex-shrink:0;transition:transform .3s;color:var(--text3)}
+.faq-item.open .faq-icon{transform:rotate(45deg);color:var(--accent)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s}
+.faq-item.open .faq-a{max-height:200px;padding:0 1.5rem 1.25rem}
+.faq-a p{font-size:.92rem;color:var(--text2);line-height:1.75}
+/* CTA strip */
+.cta-strip{background:var(--accent);padding:3.5rem 0;text-align:center;margin-top:5rem}
+.cta-strip h2{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:var(--white);margin-bottom:.5rem}
+.cta-strip p{color:rgba(255,255,255,.75);margin-bottom:1.5rem;font-size:.95rem}
+.btn-white{background:var(--white);color:var(--accent);font-weight:700}
+.btn-white:hover{background:var(--bg);color:var(--accent)}
+@media(max-width:900px){.svc-row{grid-template-columns:1fr}.svc-num{display:none}.svc-price{margin-top:.5rem}.process-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.process-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="container">
+  <a class="nav-logo" href="../index.html">Yoshit<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="work.html">Work</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="nav-cta">Hire Me</a></li>
+  </ul>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+</div></nav>
+
+<div class="page-hero"><div class="container">
+  <p class="page-hero-label">What I Offer</p>
+  <h1 class="page-hero-title fade-up">Services</h1>
+  <p class="page-hero-sub fade-up" style="animation-delay:.15s">Graphic design, brand creative, product advertising, and video editing — everything you need to look great and convert.</p>
+</div></div>
+
+<section class="section"><div class="container">
+  <div class="services-list">
+    <div class="svc-row reveal">
+      <div class="svc-num">01</div>
+      <div class="svc-body">
+        <div class="svc-head"><div class="svc-title">Graphic Design</div></div>
+        <p class="svc-desc">Clean, purposeful visual design for any medium — digital or print. From social media posts and banners to flyers, posters, and presentation decks. Every pixel placed with intent.</p>
+        <div class="svc-includes"><h4>Includes</h4>
+          <div class="svc-items">
+            <span class="svc-item">Social Media Posts</span><span class="svc-item">Banners & Flyers</span>
+            <span class="svc-item">Posters</span><span class="svc-item">Presentation Decks</span>
+            <span class="svc-item">Thumbnails</span><span class="svc-item">Print Design</span>
+          </div>
+        </div>
+      </div>
+      <div class="svc-price">From ₹500</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">02</div>
+      <div class="svc-body">
+        <div class="svc-head"><div class="svc-title">Brand Creative Design</div><span class="svc-popular">Most Popular</span></div>
+        <p class="svc-desc">Full brand identity from scratch — or a refresh of what you already have. I build cohesive visual systems that communicate who you are at every touchpoint.</p>
+        <div class="svc-includes"><h4>Includes</h4>
+          <div class="svc-items">
+            <span class="svc-item">Logo Design</span><span class="svc-item">Color Palette</span>
+            <span class="svc-item">Typography System</span><span class="svc-item">Brand Guidelines</span>
+            <span class="svc-item">Business Card</span><span class="svc-item">Brand Mockups</span>
+          </div>
+        </div>
+      </div>
+      <div class="svc-price">From ₹2,000</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">03</div>
+      <div class="svc-body">
+        <div class="svc-head"><div class="svc-title">Product Advertisement Design</div></div>
+        <p class="svc-desc">High-converting ad creatives designed to stop the scroll and drive action. I design for Meta, Instagram, Google, and print — optimized for whichever platform you're running on.</p>
+        <div class="svc-includes"><h4>Includes</h4>
+          <div class="svc-items">
+            <span class="svc-item">Meta / IG Ads</span><span class="svc-item">Google Display Ads</span>
+            <span class="svc-item">Product Banners</span><span class="svc-item">A/B Variants</span>
+            <span class="svc-item">Story & Reel Covers</span><span class="svc-item">Campaign Suites</span>
+          </div>
+        </div>
+      </div>
+      <div class="svc-price">From ₹3,000</div>
+    </div>
+    <div class="svc-row reveal">
+      <div class="svc-num">04</div>
+      <div class="svc-body">
+        <div class="svc-head"><div class="svc-title">Video Editing</div></div>
+        <p class="svc-desc">Normal cuts, commercial edits, and UGC product videos — professionally edited with color grading, sound design, and motion graphics. Delivered fast and formatted for any platform.</p>
+        <div class="svc-includes"><h4>Includes</h4>
+          <div class="svc-items">
+            <span class="svc-item">Normal Edits</span><span class="svc-item">Commercial Videos</span>
+            <span class="svc-item">Product UGC</span><span class="svc-item">Reels & Shorts</span>
+            <span class="svc-item">Color Grading</span><span class="svc-item">Captions & Subtitles</span>
+          </div>
+        </div>
+      </div>
+      <div class="svc-price">From ₹400</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- PROCESS -->
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="reveal"><div class="label">How It Works</div><div class="section-title">My Process</div></div>
+  <div class="process-grid">
+    <div class="pstep reveal"><div class="pstep-num">01</div><div class="pstep-title">Brief</div><p class="pstep-desc">You share your project details, references, and goals. I ask any clarifying questions upfront so there are no surprises.</p></div>
+    <div class="pstep reveal" style="transition-delay:.07s"><div class="pstep-num">02</div><div class="pstep-title">Concept</div><p class="pstep-desc">I develop initial concepts and present them for your feedback. 2 revision rounds are included in every project.</p></div>
+    <div class="pstep reveal" style="transition-delay:.14s"><div class="pstep-num">03</div><div class="pstep-title">Refine</div><p class="pstep-desc">We refine together based on your feedback until it's exactly right. No rushing, no cutting corners.</p></div>
+    <div class="pstep reveal" style="transition-delay:.21s"><div class="pstep-num">04</div><div class="pstep-title">Deliver</div><p class="pstep-desc">Final files delivered in all required formats, ready to use. Source files included on request.</p></div>
+  </div>
+</div></section>
+
+<!-- FAQ -->
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="reveal"><div class="label">FAQ</div><div class="section-title">Common Questions</div></div>
+  <div class="faq-list reveal">
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How long does a project take? <span class="faq-icon">+</span></div><div class="faq-a"><p>It depends on scope. A single graphic design piece takes 1–2 days. A full brand identity takes 1–2 weeks. A video edit is typically 2–5 days depending on length and complexity.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Do you offer revisions? <span class="faq-icon">+</span></div><div class="faq-a"><p>Yes — every project includes 2 rounds of revisions. If you need more, additional revisions can be added for a small fee.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">What file formats do you deliver? <span class="faq-icon">+</span></div><div class="faq-a"><p>For design work: PNG, JPEG, PDF, and SVG as needed. For video: MP4 (H.264) in the aspect ratio and resolution you specify. Source files (AI, PSD, Premiere) available on request.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">How do I pay? <span class="faq-icon">+</span></div><div class="faq-a"><p>50% upfront to start the project, 50% on delivery. I accept UPI, bank transfer, and PayPal for international clients.</p></div></div>
+    <div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">Are you available for full-time roles? <span class="faq-icon">+</span></div><div class="faq-a"><p>Yes! I'm actively looking for full-time opportunities in design or video editing. Feel free to reach out with your JD and we can discuss.</p></div></div>
+  </div>
+</div></section>
+
+<div class="cta-strip">
+  <div class="container">
+    <h2>Ready to Work Together?</h2>
+    <p>Tell me about your project — I'll respond within 24 hours.</p>
+    <a href="contact.html" class="btn btn-white">Get in Touch →</a>
+  </div>
+</div>
+
+<footer class="footer"><div class="container"><div class="footer-inner">
+  <div class="footer-logo">Yoshit<span>.</span></div>
+  <ul class="footer-links"><li><a href="../index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+  <p class="footer-copy">© 2024 Yoshit.</p>
+</div></div></footer>
+
+<script src="../js/data.js"></script>
+<script src="../js/main.js"></script>
+<script>
+function toggleFaq(el){
+  const item=el.parentElement;
+  const wasOpen=item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i=>i.classList.remove('open'));
+  if(!wasOpen)item.classList.add('open');
+}
+</script>
+</body>
+</html>

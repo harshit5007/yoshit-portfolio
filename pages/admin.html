@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin — Yoshit</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+body{background:#0d0d0d}
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3rem 2.5rem;width:100%;max-width:400px}
+.login-logo{font-family:var(--font-head);font-weight:800;font-size:2rem;margin-bottom:.2rem}
+.login-logo span{color:var(--accent)}
+.login-sub{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:2.5rem}
+.login-fields{display:flex;flex-direction:column;gap:1rem}
+.login-fields input{padding:.85rem 1rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.95rem;color:var(--text);outline:none;border-radius:4px;transition:border-color .2s}
+.login-fields input:focus{border-color:var(--accent)}
+.login-hint{font-size:.72rem;color:var(--text3);text-align:center;margin-top:.75rem}
+/* ADMIN */
+.admin-wrap{display:none}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 1.75rem;position:sticky;top:0;z-index:100}
+.topbar-logo{font-family:var(--font-head);font-weight:800;font-size:1.2rem}
+.topbar-logo span{color:var(--accent)}
+.topbar-right{display:flex;align-items:center;gap:1.5rem}
+.topbar-right a{font-size:.75rem;font-weight:500;color:var(--text3);transition:color .2s}
+.topbar-right a:hover{color:var(--text)}
+.topbar-logout{font-size:.75rem;font-weight:600;color:var(--accent);cursor:pointer;background:none;border:none;padding:0}
+.admin-body{max-width:1060px;margin:0 auto;padding:2.5rem 1.5rem}
+.admin-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem}
+.admin-head h1{font-family:var(--font-head);font-size:2rem;font-weight:800}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.stat-n{font-family:var(--font-head);font-size:2.2rem;font-weight:800}
+.stat-l{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+/* TABLE */
+.ptable{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.ptable-head{display:grid;grid-template-columns:56px 1fr 110px 80px 110px;gap:1rem;padding:.9rem 1.25rem;background:var(--bg3);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.ptable-row{display:grid;grid-template-columns:56px 1fr 110px 80px 110px;gap:1rem;padding:1rem 1.25rem;border-top:1px solid var(--border);align-items:center;transition:background .15s}
+.ptable-row:hover{background:var(--bg3)}
+.row-thumb{width:44px;height:44px;border-radius:4px;object-fit:cover;border:1px solid var(--border);display:block}
+.row-thumb-ph{width:44px;height:44px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1rem;font-weight:800;color:rgba(255,255,255,.2)}
+.row-title{font-weight:600;font-size:.92rem}
+.row-type{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px}
+.type-img{background:rgba(74,222,128,.1);color:#4ade80}
+.type-vid{background:rgba(255,107,53,.1);color:var(--accent)}
+.row-cat{font-size:.75rem;color:var(--text3)}
+.row-acts{display:flex;gap:.4rem}
+.act-btn{font-size:.65rem;font-weight:600;padding:.3rem .65rem;border-radius:3px;border:1px solid;cursor:pointer;transition:all .2s}
+.edit-btn{border-color:var(--border);color:var(--text2);background:none}
+.edit-btn:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.del-btn{border-color:transparent;color:var(--text3);background:none}
+.del-btn:hover{background:var(--accent);color:white;border-color:var(--accent)}
+.empty{text-align:center;padding:4rem;color:var(--text3);font-size:.88rem}
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;padding:2.25rem;position:relative;transform:scale(.96);transition:transform .35s var(--ease)}
+.modal-bg.open .modal{transform:scale(1)}
+.modal h2{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:1.5rem}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;font-size:.75rem;font-weight:600;color:var(--text3);cursor:pointer;background:var(--bg3);border:1px solid var(--border);padding:.3rem .75rem;border-radius:4px}
+.modal-close:hover{color:var(--text)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.mg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1.1rem}
+.mg.full{grid-column:1/-1}
+.mg label{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.mg input,.mg select,.mg textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.92rem;color:var(--text);outline:none;border-radius:4px;transition:border-color .2s}
+.mg input:focus,.mg select:focus,.mg textarea:focus{border-color:var(--accent)}
+.mg select option{background:var(--bg2)}
+.mg textarea{resize:vertical;min-height:90px}
+/* TYPE TOGGLE */
+.type-toggle{display:flex;gap:1px;background:var(--border);border-radius:4px;overflow:hidden;margin-bottom:1.25rem}
+.type-btn{flex:1;padding:.65rem;font-size:.78rem;font-weight:600;text-align:center;cursor:pointer;background:var(--bg3);color:var(--text3);transition:all .2s;border:none;font-family:var(--font-body)}
+.type-btn.active{background:var(--accent);color:white}
+/* UPLOAD ZONE */
+.upload-zone{width:100%;min-height:150px;border:2px dashed var(--border);border-radius:6px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;transition:border-color .25s,background .25s;position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(255,107,53,.04)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uz-icon{font-size:2rem}
+.uz-label{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.uz-hint{font-size:.68rem;color:var(--text3)}
+.img-preview-wrap{display:none;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.img-preview-wrap.show{display:block}
+.img-preview{width:100%;max-height:220px;object-fit:cover;display:block}
+.img-bar{display:flex;justify-content:space-between;align-items:center;padding:.55rem .75rem;background:var(--bg3);font-size:.72rem}
+.img-bar-name{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
+.img-bar-remove{color:var(--accent);cursor:pointer;font-weight:600;background:none;border:none;font-size:.72rem;font-family:inherit}
+/* YT INPUT */
+.yt-section{display:none}
+.yt-section.show{display:block}
+.yt-preview{margin-top:.75rem;display:none;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
+.yt-preview.show{display:block}
+.yt-preview img{width:100%;max-height:200px;object-fit:cover;display:block}
+.yt-preview-label{padding:.5rem .75rem;background:var(--bg3);font-size:.72rem;color:var(--text3)}
+.modal-actions{display:flex;justify-content:flex-end;gap:.75rem;margin-top:.5rem}
+@media(max-width:760px){.ptable-head,.ptable-row{grid-template-columns:44px 1fr 90px}.ptable-head>*:nth-child(4),.ptable-row>*:nth-child(4){display:none}.stats-row{grid-template-columns:1fr 1fr}.fgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Yoshit<span>.</span></div>
+    <div class="login-sub">Admin Panel</div>
+    <div class="login-fields">
+      <input type="text" id="lu" placeholder="Username" autocomplete="off">
+      <input type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn btn-accent" style="justify-content:center" onclick="doLogin()">Sign In →</button>
+    </div>
+    
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin-wrap" id="admin-panel">
+  <div class="topbar">
+    <div class="topbar-logo">Yoshit<span>.</span> <span style="font-size:.72rem;color:var(--text3);font-family:var(--font-body);font-weight:400;margin-left:.4rem">Admin</span></div>
+    <div class="topbar-right">
+      <a href="../index.html" target="_blank">↗ View Site</a>
+      <button class="topbar-logout" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+  <div class="admin-body">
+    <div class="admin-head">
+      <h1>Projects</h1>
+      <button class="btn btn-accent" onclick="openModal()">+ Add Project</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n" id="st-total">0</div><div class="stat-l">Total Projects</div></div>
+      <div class="stat"><div class="stat-n" id="st-videos">0</div><div class="stat-l">Videos</div></div>
+      <div class="stat"><div class="stat-n" id="st-images">0</div><div class="stat-l">Design Projects</div></div>
+    </div>
+    <div class="ptable">
+      <div class="ptable-head"><div>Preview</div><div>Project</div><div>Type</div><div>Year</div><div>Actions</div></div>
+      <div id="plist"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    <h2 id="modal-title">Add Project</h2>
+    <input type="hidden" id="edit-id">
+
+    <!-- Type toggle -->
+    <div style="margin-bottom:1.25rem">
+      <div style="font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:.5rem">Project Type</div>
+      <div class="type-toggle">
+        <button class="type-btn active" id="type-img-btn" onclick="setType('image')">🖼 Design / Image</button>
+        <button class="type-btn" id="type-vid-btn" onclick="setType('video')">🎬 Video (YouTube)</button>
+      </div>
+    </div>
+
+    <div class="fgrid">
+      <div class="mg"><label>Title *</label><input id="f-title" placeholder="My Brand Project"></div>
+      <div class="mg"><label>Category *</label>
+        <select id="f-cat">
+          <option>Graphic Design</option>
+          <option>Branding</option>
+          <option>Advertisement</option>
+          <option>Video Editing</option>
+        </select>
+      </div>
+      <div class="mg"><label>Year *</label><input id="f-year" placeholder="2024" maxlength="4"></div>
+      <div class="mg"><label>Accent Color</label><input type="color" id="f-color" value="#1a1a2e" style="padding:.3rem;height:40px;cursor:pointer"></div>
+      <div class="mg full"><label>Description *</label><textarea id="f-desc" placeholder="Describe the project..."></textarea></div>
+      <div class="mg full"><label>Tags (comma separated)</label><input id="f-tags" placeholder="Branding, Logo, Identity"></div>
+
+      <!-- IMAGE UPLOAD (shown when type=image) -->
+      <div class="mg full" id="img-section">
+        <label>Project Image</label>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" id="f-img" accept="image/*" onchange="handleImg(this)">
+          <div class="uz-icon">🖼</div>
+          <div class="uz-label">Click to upload or drag & drop</div>
+          <div class="uz-hint">JPG, PNG, WEBP — max 5 MB</div>
+        </div>
+        <div class="img-preview-wrap" id="img-preview-wrap">
+          <img id="img-preview" class="img-preview" src="" alt="">
+          <div class="img-bar">
+            <span class="img-bar-name" id="img-name">—</span>
+            <button class="img-bar-remove" onclick="removeImg()">✕ Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- YOUTUBE LINK (shown when type=video) -->
+      <div class="mg full yt-section" id="yt-section">
+        <label>YouTube Video URL *</label>
+        <input id="f-yt" placeholder="https://www.youtube.com/watch?v=..." oninput="previewYt(this.value)">
+        <div style="font-size:.72rem;color:var(--text3);margin-top:.3rem">Paste any YouTube link — the thumbnail will be fetched automatically.</div>
+        <div class="yt-preview" id="yt-preview">
+          <img id="yt-prev-img" src="" alt="">
+          <div class="yt-preview-label">YouTube thumbnail preview</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-accent" onclick="saveProject()">Save Project →</button>
+    </div>
+  </div>
+</div>
+
+<script src="../js/data.js"></script>
+<script src="../js/main.js"></script>
+<script>
+// AUTH
+function doLogin(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value.trim();
+  if(u==='harshit'&&p==='Harshit@5859'){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-panel').style.display='block';
+    renderTable();
+  } else showToast('Wrong credentials. Try admin / admin123','error');
+}
+function doLogout(){
+  document.getElementById('admin-panel').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('lu').value='';document.getElementById('lp').value='';
+}
+
+// RENDER TABLE
+function renderTable(){
+  const projects=getProjects();
+  document.getElementById('st-total').textContent=projects.length;
+  document.getElementById('st-videos').textContent=projects.filter(p=>p.type==='video').length;
+  document.getElementById('st-images').textContent=projects.filter(p=>p.type!=='video').length;
+  const list=document.getElementById('plist');
+  if(!projects.length){list.innerHTML='<div class="empty">No projects yet. Add your first one!</div>';return;}
+  list.innerHTML=projects.map(p=>{
+    const isVid=p.type==='video';
+    const thumbSrc=p.img||(isVid&&p.ytUrl?getYtThumb(p.ytUrl):'');
+    const thumbEl=thumbSrc
+      ?`<img class="row-thumb" src="${thumbSrc}" alt="${p.title}">`
+      :`<div class="row-thumb-ph" style="background:${p.color||'#1a1a2e'}">${p.title.slice(0,2).toUpperCase()}</div>`;
+    const typeBadge=isVid
+      ?`<span class="row-type type-vid">▶ Video</span>`
+      :`<span class="row-type type-img">🖼 Image</span>`;
+    return `<div class="ptable-row">
+      <div>${thumbEl}</div>
+      <div><div class="row-title">${p.title}</div><div class="row-cat">${p.category} · ${p.year}</div></div>
+      <div>${typeBadge}</div>
+      <div style="font-size:.78rem;color:var(--text3)">${p.year}</div>
+      <div class="row-acts">
+        <button class="act-btn edit-btn" onclick="editProject(${p.id})">Edit</button>
+        <button class="act-btn del-btn" onclick="confirmDel(${p.id},'${p.title.replace(/'/g,"\\'")}')">Del</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// TYPE TOGGLE
+let currentType='image';
+function setType(t){
+  currentType=t;
+  document.getElementById('type-img-btn').classList.toggle('active',t==='image');
+  document.getElementById('type-vid-btn').classList.toggle('active',t==='video');
+  document.getElementById('img-section').style.display=t==='image'?'block':'none';
+  document.getElementById('yt-section').classList.toggle('show',t==='video');
+}
+
+// IMAGE
+let currentImg='';
+function handleImg(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>5*1024*1024){showToast('Image too large — max 5 MB','error');input.value='';return;}
+  const r=new FileReader();
+  r.onload=e=>{currentImg=e.target.result;showImgPreview(currentImg,file.name);};
+  r.readAsDataURL(file);
+}
+function showImgPreview(src,name){
+  document.getElementById('upload-zone').style.display='none';
+  const w=document.getElementById('img-preview-wrap');w.classList.add('show');
+  document.getElementById('img-preview').src=src;
+  document.getElementById('img-name').textContent=name||'Image';
+}
+function removeImg(){
+  currentImg='';document.getElementById('f-img').value='';
+  document.getElementById('upload-zone').style.display='flex';
+  document.getElementById('img-preview-wrap').classList.remove('show');
+  document.getElementById('img-preview').src='';
+}
+
+// DRAG DROP
+const uz=document.getElementById('upload-zone');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
+uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
+uz.addEventListener('drop',e=>{
+  e.preventDefault();uz.classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')){
+    const dt=new DataTransfer();dt.items.add(f);
+    document.getElementById('f-img').files=dt.files;
+    handleImg(document.getElementById('f-img'));
+  }
+});
+
+// YOUTUBE PREVIEW
+function previewYt(url){
+  const thumb=getYtThumb(url);
+  const prev=document.getElementById('yt-preview');
+  if(thumb){document.getElementById('yt-prev-img').src=thumb;prev.classList.add('show');}
+  else{prev.classList.remove('show');}
+}
+
+// MODAL OPEN/CLOSE
+function openModal(){
+  document.getElementById('edit-id').value='';
+  document.getElementById('modal-title').textContent='Add Project';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-cat').value='Graphic Design';
+  document.getElementById('f-year').value=new Date().getFullYear();
+  document.getElementById('f-color').value='#1a1a2e';
+  document.getElementById('f-desc').value='';
+  document.getElementById('f-tags').value='';
+  document.getElementById('f-yt').value='';
+  document.getElementById('yt-preview').classList.remove('show');
+  removeImg();
+  setType('image');
+  document.getElementById('modal-bg').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function editProject(id){
+  const p=getProjects().find(x=>x.id==id);if(!p)return;
+  document.getElementById('edit-id').value=p.id;
+  document.getElementById('modal-title').textContent='Edit Project';
+  document.getElementById('f-title').value=p.title;
+  document.getElementById('f-cat').value=p.category;
+  document.getElementById('f-year').value=p.year;
+  document.getElementById('f-color').value=p.color||'#1a1a2e';
+  document.getElementById('f-desc').value=p.description;
+  document.getElementById('f-tags').value=(p.tags||[]).join(', ');
+  setType(p.type||'image');
+  if(p.type==='video'){
+    document.getElementById('f-yt').value=p.ytUrl||'';
+    previewYt(p.ytUrl||'');
+    removeImg();
+  } else {
+    document.getElementById('f-yt').value='';
+    if(p.img){currentImg=p.img;showImgPreview(p.img,'Current image');}
+    else removeImg();
+  }
+  document.getElementById('modal-bg').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(){document.getElementById('modal-bg').classList.remove('open');document.body.style.overflow='';}
+document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bg'))closeModal();});
+
+// SAVE
+function saveProject(){
+  const title=document.getElementById('f-title').value.trim();
+  const desc=document.getElementById('f-desc').value.trim();
+  const year=document.getElementById('f-year').value.trim();
+  if(!title||!desc||!year){showToast('Please fill in required fields (*)','error');return;}
+  if(currentType==='video'&&!document.getElementById('f-yt').value.trim()){
+    showToast('Please enter a YouTube URL for video projects','error');return;
+  }
+  const ytUrl=document.getElementById('f-yt').value.trim();
+  const data={
+    title,description:desc,
+    category:document.getElementById('f-cat').value,
+    year,color:document.getElementById('f-color').value,
+    tags:document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
+    type:currentType,
+    img:currentType==='image'?currentImg:'',
+    ytUrl:currentType==='video'?ytUrl:'',
+    ytThumb:currentType==='video'?getYtThumb(ytUrl)||'':'',
+  };
+  const editId=document.getElementById('edit-id').value;
+  if(editId){updateProject(editId,data);showToast('Project updated!','success');}
+  else{addProject(data);showToast('Project added!','success');}
+  closeModal();renderTable();
+}
+
+function confirmDel(id,name){
+  if(confirm(`Delete "${name}"? This can't be undone.`)){
+    deleteProject(id);renderTable();showToast('Project deleted.');
+  }
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+</script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — Yoshit</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+.about-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:center;padding:4rem 0}
+.about-photo-wrap{position:relative}
+.about-photo{aspect-ratio:3/4;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:8rem;font-weight:800;color:rgba(255,107,53,.15);overflow:hidden;position:relative}
+.about-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.about-photo-badge{position:absolute;bottom:-1.5rem;right:-1.5rem;background:var(--accent);color:white;padding:1rem 1.25rem;border-radius:8px;font-family:var(--font-head);font-weight:800;font-size:.85rem;text-align:center;line-height:1.3}
+.about-right{}
+.about-name{font-family:var(--font-head);font-size:clamp(2.5rem,5vw,4rem);font-weight:800;line-height:1;letter-spacing:-.03em;margin-bottom:.5rem}
+.about-role{font-size:.82rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:1.5rem}
+.about-bio{font-size:1rem;color:var(--text2);line-height:1.85;margin-bottom:1.5rem}
+.about-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem}
+.astat{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:1rem}
+.astat-num{font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:.2rem}
+.astat-label{font-size:.72rem;color:var(--text3);letter-spacing:.05em}
+.about-links{display:flex;gap:1rem;flex-wrap:wrap}
+/* SKILLS */
+.skills-wrap{padding:4rem 0;border-top:1px solid var(--border)}
+.skills-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:3rem;margin-top:2.5rem}
+.skill-group-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:1.25rem}
+.skill-row{margin-bottom:1rem}
+.skill-label-row{display:flex;justify-content:space-between;font-size:.78rem;font-weight:500;margin-bottom:.4rem}
+.skill-pct{color:var(--text3)}
+.skill-bar{height:3px;background:var(--border);border-radius:3px;overflow:hidden}
+.skill-fill{height:100%;background:var(--accent);width:0;transition:width 1.1s cubic-bezier(.16,1,.3,1);border-radius:3px}
+/* TOOLS */
+.tools-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.tool-chip{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.85rem 1rem;display:flex;align-items:center;gap:.6rem;font-size:.85rem;font-weight:500;color:var(--text2)}
+.tool-icon{font-size:1.2rem}
+/* LOOKING FOR */
+.looking-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:2rem}
+.lcard{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.75rem}
+.lcard-icon{font-size:1.75rem;margin-bottom:.75rem}
+.lcard-title{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.lcard-desc{font-size:.88rem;color:var(--text2);line-height:1.7}
+@media(max-width:900px){.about-grid{grid-template-columns:1fr;gap:2.5rem}.about-photo-badge{right:.5rem;bottom:-1rem}.skills-cols{grid-template-columns:1fr}.tools-grid{grid-template-columns:repeat(2,1fr)}.looking-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="container">
+  <a class="nav-logo" href="../index.html">Yoshit<span>.</span></a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="work.html">Work</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="contact.html" class="nav-cta">Hire Me</a></li>
+  </ul>
+  <button class="hamburger"><span></span><span></span><span></span></button>
+</div></nav>
+
+<div class="page-hero"><div class="container">
+  <p class="page-hero-label">Who I Am</p>
+  <h1 class="page-hero-title fade-up">About Me</h1>
+</div></div>
+
+<section class="section" style="padding-bottom:0"><div class="container">
+  <div class="about-grid">
+    <div class="about-photo-wrap reveal">
+      <div class="about-photo">
+  <img src="../assets/yoshit.jpeg" alt="Yoshit">
+</div>
+      <div class="about-photo-badge">Available<br>for Hire</div>
+    </div>
+    <div class="reveal" style="transition-delay:.12s">
+      <p class="about-role">Graphic Designer · Video Editor</p>
+      <h2 class="about-name">Hey, I'm<br>Yoshit.</h2>
+      <p class="about-bio">I'm a graphic designer and video editor passionate about creating visuals that actually work — not just look good. I specialise in brand identities, product advertising, and video content that helps businesses grow.</p>
+      <p class="about-bio">Whether it's a logo that captures a brand's personality, an ad that converts, or a video edit that keeps people watching — I care about the outcome, not just the output. Currently looking for freelance projects and full-time opportunities.</p>
+      <div class="about-stats">
+        <div class="astat"><div class="astat-num">50+</div><div class="astat-label">Projects</div></div>
+        <div class="astat"><div class="astat-num">30+</div><div class="astat-label">Clients</div></div>
+        <div class="astat"><div class="astat-num">2+</div><div class="astat-label">Years Exp.</div></div>
+      </div>
+      <div class="about-links">
+        <a href="contact.html" class="btn btn-accent">Hire Me →</a>
+        <a href="work.html" class="btn btn-outline">See My Work</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- SKILLS -->
+<section class="skills-wrap"><div class="container">
+  <div class="reveal"><div class="label">Expertise</div><div class="section-title">Skills</div></div>
+  <div class="skills-cols">
+    <div class="reveal">
+      <div class="skill-group-title">Design Skills</div>
+      <div class="skill-row"><div class="skill-label-row"><span>Graphic Design</span><span class="skill-pct">92%</span></div><div class="skill-bar"><div class="skill-fill" data-w="92"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>Brand Identity</span><span class="skill-pct">88%</span></div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>Product Ad Design</span><span class="skill-pct">90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>Typography</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+    </div>
+    <div class="reveal" style="transition-delay:.12s">
+      <div class="skill-group-title">Video Skills</div>
+      <div class="skill-row"><div class="skill-label-row"><span>Video Editing</span><span class="skill-pct">90%</span></div><div class="skill-bar"><div class="skill-fill" data-w="90"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>Color Grading</span><span class="skill-pct">82%</span></div><div class="skill-bar"><div class="skill-fill" data-w="82"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>Commercial Editing</span><span class="skill-pct">85%</span></div><div class="skill-bar"><div class="skill-fill" data-w="85"></div></div></div>
+      <div class="skill-row"><div class="skill-label-row"><span>UGC Content</span><span class="skill-pct">88%</span></div><div class="skill-bar"><div class="skill-fill" data-w="88"></div></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- TOOLS -->
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="reveal"><div class="label">My Toolkit</div><div class="section-title">Tools I Use</div></div>
+  <div class="tools-grid reveal">
+    <div class="tool-chip"><span class="tool-icon">🎨</span>Adobe Illustrator</div>
+    <div class="tool-chip"><span class="tool-icon">🖼</span>Adobe Photoshop</div>
+    <div class="tool-chip"><span class="tool-icon">📐</span>Adobe InDesign</div>
+    <div class="tool-chip"><span class="tool-icon">🎬</span>Adobe Premiere Pro</div>
+    <div class="tool-chip"><span class="tool-icon">✨</span>After Effects</div>
+    <div class="tool-chip"><span class="tool-icon">🟣</span>Figma</div>
+    <div class="tool-chip"><span class="tool-icon">⚡</span>Canva Pro</div>
+    <div class="tool-chip"><span class="tool-icon">🎞</span>DaVinci Resolve</div>
+  </div>
+</div></section>
+
+<!-- LOOKING FOR -->
+<section class="section" style="padding-top:0"><div class="container">
+  <div class="reveal"><div class="label">Opportunities</div><div class="section-title">What I'm Looking For</div></div>
+  <div class="looking-grid">
+    <div class="lcard reveal"><div class="lcard-icon">💼</div><div class="lcard-title">Full-time Role</div><p class="lcard-desc">I'm actively looking for in-house or remote positions as a Graphic Designer, Brand Designer, or Video Editor. Open to startups, agencies, and established brands.</p></div>
+    <div class="lcard reveal" style="transition-delay:.08s"><div class="lcard-icon">🤝</div><div class="lcard-title">Freelance Projects</div><p class="lcard-desc">Available for freelance work — one-off projects or long-term retainers. I can fit into your workflow and deliver on tight deadlines.</p></div>
+    <div class="lcard reveal" style="transition-delay:.16s"><div class="lcard-icon">🚀</div><div class="lcard-title">Startup Collaborations</div><p class="lcard-desc">Interested in working with early-stage startups that need a design partner who can move fast and wear multiple hats.</p></div>
+    <div class="lcard reveal" style="transition-delay:.24s"><div class="lcard-icon">🌍</div><div class="lcard-title">Remote & International</div><p class="lcard-desc">Open to remote opportunities globally. Comfortable working across time zones and communicating async with international teams.</p></div>
+  </div>
+  <div style="text-align:center;margin-top:2.5rem" class="reveal">
+    <a href="contact.html" class="btn btn-accent">Get in Touch →</a>
+  </div>
+</div></section>
+
+<footer class="footer"><div class="container"><div class="footer-inner">
+  <div class="footer-logo">Yoshit<span>.</span></div>
+  <ul class="footer-links"><li><a href="../index.html">Home</a></li><li><a href="work.html">Work</a></li><li><a href="services.html">Services</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul>
+  <p class="footer-copy">© 2024 Yoshit.</p>
+</div></div></footer>
+
+<script src="../js/data.js"></script>
+<script src="../js/main.js"></script>
+<script>
+const sObs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting)e.target.querySelectorAll('.skill-fill').forEach(b=>{b.style.width=b.dataset.w+'%'});
+  });
+},{threshold:.3});
+document.querySelectorAll('.skills-cols > div').forEach(g=>sObs.observe(g));
+</script>
+</body>
+</html>

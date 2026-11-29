@@ -13,17 +13,17 @@
 .citem-val{font-size:.95rem}
 .citem-val a{transition:color .2s}
 .citem-val a:hover{color:var(--accent)}
-.avail{display:inline-flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:600;color:#4ade80}
-.avail-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:blink 1.5s ease-in-out infinite}
+.avail{display:inline-flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:600;color:#15803d}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:#36c66b;animation:blink 1.5s ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
 /* FORM */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
 .fg{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.25rem}
 .fg.full{grid-column:1/-1}
 .fg label{font-size:.72rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
-.fg input,.fg select,.fg textarea{width:100%;padding:.8rem 1rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.95rem;color:var(--text);outline:none;border-radius:4px;transition:border-color .2s}
-.fg input:focus,.fg select,.fg textarea:focus{border-color:var(--accent)}
-.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;-webkit-appearance:none}
+.fg input,.fg select,.fg textarea{width:100%;padding:.8rem 1rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.95rem;color:var(--text);outline:none;border-radius:12px;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--accent)}
+.fg select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23535c6b' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;-webkit-appearance:none}
 .fg select option{background:var(--bg2)}
 .fg textarea{resize:vertical;min-height:120px}
 @media(max-width:900px){.contact-grid{grid-template-columns:1fr;gap:3rem}.form-grid{grid-template-columns:1fr}}
@@ -44,7 +44,7 @@
 
 <div class="page-hero"><div class="container">
   <p class="page-hero-label">Let's Connect</p>
-  <h1 class="page-hero-title fade-up">Hire Me</h1>
+  <h1 class="page-hero-title fade-up">Hire <span class="hl">Me</span></h1>
   <p class="page-hero-sub fade-up" style="animation-delay:.15s">Looking to collaborate on a project or offer a full-time role? I'd love to hear from you.</p>
 </div></div>
 
@@ -142,7 +142,7 @@ async function sendMsg(){
     });
 
     if(res.ok){
-      btn.textContent = 'Message Sent ✓'; btn.style.background = '#4ade80';
+      btn.textContent = 'Message Sent ✓'; btn.style.background = '#15803d';
       showToast("Message sent! I'll reply within 24 hours.", 'success');
       ['f-name','f-email','f-company','f-msg'].forEach(id => document.getElementById(id).value = '');
       setTimeout(()=>{ btn.textContent='Send Message →'; btn.disabled=false; btn.style.background=''; }, 4000);

@@ -5,15 +5,15 @@
 <title>Admin — Yoshit</title>
 <link rel="stylesheet" href="../css/style.css">
 <style>
-body{background:#0d0d0d}
+body{background:var(--bg)}
 /* LOGIN */
 .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
-.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:3rem 2.5rem;width:100%;max-width:400px}
+.login-box{background:var(--bg2);box-shadow:0 12px 40px rgba(29,53,83,.10);border:1px solid var(--border);border-radius:22px;padding:3rem 2.5rem;width:100%;max-width:400px}
 .login-logo{font-family:var(--font-head);font-weight:800;font-size:2rem;margin-bottom:.2rem}
 .login-logo span{color:var(--accent)}
 .login-sub{font-size:.75rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:2.5rem}
 .login-fields{display:flex;flex-direction:column;gap:1rem}
-.login-fields input{padding:.85rem 1rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.95rem;color:var(--text);outline:none;border-radius:4px;transition:border-color .2s}
+.login-fields input{padding:.85rem 1rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.95rem;color:var(--text);outline:none;border-radius:12px;transition:border-color .2s}
 .login-fields input:focus{border-color:var(--accent)}
 .login-hint{font-size:.72rem;color:var(--text3);text-align:center;margin-top:.75rem}
 /* ADMIN */
@@ -29,11 +29,11 @@ body{background:#0d0d0d}
 .admin-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:2rem}
 .admin-head h1{font-family:var(--font-head);font-size:2rem;font-weight:800}
 .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2.5rem}
-.stat{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:1.25rem}
 .stat-n{font-family:var(--font-head);font-size:2.2rem;font-weight:800}
 .stat-l{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
 /* TABLE */
-.ptable{background:var(--bg2);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.ptable{background:var(--bg2);border:1px solid var(--border);border-radius:16px;overflow:hidden}
 .ptable-head{display:grid;grid-template-columns:56px 1fr 110px 80px 110px;gap:1rem;padding:.9rem 1.25rem;background:var(--bg3);font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
 .ptable-row{display:grid;grid-template-columns:56px 1fr 110px 80px 110px;gap:1rem;padding:1rem 1.25rem;border-top:1px solid var(--border);align-items:center;transition:background .15s}
 .ptable-row:hover{background:var(--bg3)}
@@ -41,8 +41,8 @@ body{background:#0d0d0d}
 .row-thumb-ph{width:44px;height:44px;border-radius:4px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1rem;font-weight:800;color:rgba(255,255,255,.2)}
 .row-title{font-weight:600;font-size:.92rem}
 .row-type{display:inline-flex;align-items:center;gap:.3rem;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px}
-.type-img{background:rgba(74,222,128,.1);color:#4ade80}
-.type-vid{background:rgba(255,107,53,.1);color:var(--accent)}
+.type-img{background:rgba(54,198,107,.14);color:#15803d}
+.type-vid{background:rgba(8,104,232,.10);color:var(--accent)}
 .row-cat{font-size:.75rem;color:var(--text3)}
 .row-acts{display:flex;gap:.4rem}
 .act-btn{font-size:.65rem;font-weight:600;padding:.3rem .65rem;border-radius:3px;border:1px solid;cursor:pointer;transition:all .2s}
@@ -52,9 +52,9 @@ body{background:#0d0d0d}
 .del-btn:hover{background:var(--accent);color:white;border-color:var(--accent)}
 .empty{text-align:center;padding:4rem;color:var(--text3);font-size:.88rem}
 /* MODAL */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2000;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s}
+.modal-bg{position:fixed;inset:0;background:rgba(16,19,26,.6);z-index:2000;display:flex;align-items:center;justify-content:center;padding:1.5rem;opacity:0;pointer-events:none;transition:opacity .3s}
 .modal-bg.open{opacity:1;pointer-events:auto}
-.modal{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;padding:2.25rem;position:relative;transform:scale(.96);transition:transform .35s var(--ease)}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:22px;width:100%;max-width:660px;max-height:92vh;overflow-y:auto;padding:2.25rem;position:relative;transform:scale(.96);transition:transform .35s var(--ease)}
 .modal-bg.open .modal{transform:scale(1)}
 .modal h2{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:1.5rem}
 .modal-close{position:absolute;top:1.25rem;right:1.25rem;font-size:.75rem;font-weight:600;color:var(--text3);cursor:pointer;background:var(--bg3);border:1px solid var(--border);padding:.3rem .75rem;border-radius:4px}
@@ -63,7 +63,7 @@ body{background:#0d0d0d}
 .mg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:1.1rem}
 .mg.full{grid-column:1/-1}
 .mg label{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
-.mg input,.mg select,.mg textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.92rem;color:var(--text);outline:none;border-radius:4px;transition:border-color .2s}
+.mg input,.mg select,.mg textarea{width:100%;padding:.75rem .9rem;border:1px solid var(--border);background:var(--bg3);font-family:var(--font-body);font-size:.92rem;color:var(--text);outline:none;border-radius:10px;transition:border-color .2s}
 .mg input:focus,.mg select:focus,.mg textarea:focus{border-color:var(--accent)}
 .mg select option{background:var(--bg2)}
 .mg textarea{resize:vertical;min-height:90px}
@@ -72,18 +72,24 @@ body{background:#0d0d0d}
 .type-btn{flex:1;padding:.65rem;font-size:.78rem;font-weight:600;text-align:center;cursor:pointer;background:var(--bg3);color:var(--text3);transition:all .2s;border:none;font-family:var(--font-body)}
 .type-btn.active{background:var(--accent);color:white}
 /* UPLOAD ZONE */
-.upload-zone{width:100%;min-height:150px;border:2px dashed var(--border);border-radius:6px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;transition:border-color .25s,background .25s;position:relative;overflow:hidden}
-.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(255,107,53,.04)}
+.upload-zone{width:100%;min-height:150px;border:2px dashed var(--border);border-radius:14px;background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;transition:border-color .25s,background .25s;position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--accent);background:rgba(8,104,232,.05)}
 .upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .uz-icon{font-size:2rem}
 .uz-label{font-size:.78rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
 .uz-hint{font-size:.68rem;color:var(--text3)}
-.img-preview-wrap{display:none;border-radius:6px;overflow:hidden;border:1px solid var(--border)}
-.img-preview-wrap.show{display:block}
-.img-preview{width:100%;max-height:220px;object-fit:cover;display:block}
-.img-bar{display:flex;justify-content:space-between;align-items:center;padding:.55rem .75rem;background:var(--bg3);font-size:.72rem}
-.img-bar-name{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70%}
-.img-bar-remove{color:var(--accent);cursor:pointer;font-weight:600;background:none;border:none;font-size:.72rem;font-family:inherit}
+.img-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:.6rem}
+.img-grid:empty{display:none}
+.img-slot{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg3)}
+.img-slot img{width:100%;height:100%;object-fit:cover;display:block}
+.cover-badge{position:absolute;left:6px;top:6px;background:var(--accent);color:#fff;font-size:.6rem;font-weight:700;padding:.15rem .55rem;border-radius:999px}
+.img-cover-btn{position:absolute;left:6px;bottom:6px;background:rgba(16,19,26,.78);color:#fff;font-size:.6rem;font-weight:600;padding:.2rem .55rem;border-radius:999px;border:none;cursor:pointer;font-family:inherit}
+.img-cover-btn:hover{background:var(--accent)}
+.img-x{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(16,19,26,.78);color:#fff;font-size:.65rem;border:none;cursor:pointer;line-height:1}
+.img-x:hover{background:#d93025}
+.upload-zone.compact{min-height:88px}
+.storage-meter{font-size:.75rem;margin-top:.85rem}
+@media(max-width:760px){.img-grid{grid-template-columns:repeat(2,1fr)}}
 /* YT INPUT */
 .yt-section{display:none}
 .yt-section.show{display:block}
@@ -134,6 +140,7 @@ body{background:#0d0d0d}
       <div class="ptable-head"><div>Preview</div><div>Project</div><div>Type</div><div>Year</div><div>Actions</div></div>
       <div id="plist"></div>
     </div>
+    <p class="storage-meter" id="storage-meter"></p>
   </div>
 </div>
 
@@ -170,19 +177,13 @@ body{background:#0d0d0d}
 
       <!-- IMAGE UPLOAD (shown when type=image) -->
       <div class="mg full" id="img-section">
-        <label>Project Image</label>
+        <label>Project Photos <span id="img-count" style="font-weight:500;letter-spacing:0;text-transform:none;color:var(--text3)">(0 of 4)</span></label>
+        <div class="img-grid" id="img-grid"></div>
         <div class="upload-zone" id="upload-zone">
-          <input type="file" id="f-img" accept="image/*" onchange="handleImg(this)">
+          <input type="file" id="f-img" accept="image/*" multiple onchange="handleImgs(this.files)">
           <div class="uz-icon">🖼</div>
-          <div class="uz-label">Click to upload or drag & drop</div>
-          <div class="uz-hint">JPG, PNG, WEBP — max 5 MB</div>
-        </div>
-        <div class="img-preview-wrap" id="img-preview-wrap">
-          <img id="img-preview" class="img-preview" src="" alt="">
-          <div class="img-bar">
-            <span class="img-bar-name" id="img-name">—</span>
-            <button class="img-bar-remove" onclick="removeImg()">✕ Remove</button>
-          </div>
+          <div class="uz-label">Click to upload or drag &amp; drop</div>
+          <div class="uz-hint">Up to 4 photos · JPG, PNG, WEBP · auto-resized · first photo = cover</div>
         </div>
       </div>
 
@@ -226,6 +227,7 @@ function doLogout(){
 
 // RENDER TABLE
 function renderTable(){
+  updateStorageMeter();
   const projects=getProjects();
   document.getElementById('st-total').textContent=projects.length;
   document.getElementById('st-videos').textContent=projects.filter(p=>p.type==='video').length;
@@ -234,13 +236,14 @@ function renderTable(){
   if(!projects.length){list.innerHTML='<div class="empty">No projects yet. Add your first one!</div>';return;}
   list.innerHTML=projects.map(p=>{
     const isVid=p.type==='video';
-    const thumbSrc=p.img||(isVid&&p.ytUrl?getYtThumb(p.ytUrl):'');
+    const photos=getProjectImages(p);
+    const thumbSrc=photos[0]||(isVid&&p.ytUrl?getYtThumb(p.ytUrl):'');
     const thumbEl=thumbSrc
       ?`<img class="row-thumb" src="${thumbSrc}" alt="${p.title}">`
       :`<div class="row-thumb-ph" style="background:${p.color||'#1a1a2e'}">${p.title.slice(0,2).toUpperCase()}</div>`;
     const typeBadge=isVid
       ?`<span class="row-type type-vid">▶ Video</span>`
-      :`<span class="row-type type-img">🖼 Image</span>`;
+      :`<span class="row-type type-img">🖼 ${photos.length?photos.length+' photo'+(photos.length===1?'':'s'):'Image'}</span>`;
     return `<div class="ptable-row">
       <div>${thumbEl}</div>
       <div><div class="row-title">${p.title}</div><div class="row-cat">${p.category} · ${p.year}</div></div>
@@ -264,41 +267,76 @@ function setType(t){
   document.getElementById('yt-section').classList.toggle('show',t==='video');
 }
 
-// IMAGE
-let currentImg='';
-function handleImg(input){
-  const file=input.files[0];if(!file)return;
-  if(file.size>5*1024*1024){showToast('Image too large — max 5 MB','error');input.value='';return;}
-  const r=new FileReader();
-  r.onload=e=>{currentImg=e.target.result;showImgPreview(currentImg,file.name);};
-  r.readAsDataURL(file);
-}
-function showImgPreview(src,name){
-  document.getElementById('upload-zone').style.display='none';
-  const w=document.getElementById('img-preview-wrap');w.classList.add('show');
-  document.getElementById('img-preview').src=src;
-  document.getElementById('img-name').textContent=name||'Image';
-}
-function removeImg(){
-  currentImg='';document.getElementById('f-img').value='';
-  document.getElementById('upload-zone').style.display='flex';
-  document.getElementById('img-preview-wrap').classList.remove('show');
-  document.getElementById('img-preview').src='';
+// IMAGES (up to 4 per project)
+const MAX_IMGS=4;
+let currentImgs=[];
+
+// Shrinks a photo (max 1200px, JPEG) so several fit in browser storage
+function compressImage(file,maxDim=1200,quality=0.8){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=reject;
+    reader.onload=e=>{
+      const img=new Image();
+      img.onerror=reject;
+      img.onload=()=>{
+        const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+        const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
+        resolve(c.toDataURL('image/jpeg',quality));
+      };
+      img.src=e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
-// DRAG DROP
+async function handleImgs(fileList){
+  const files=[...fileList].filter(f=>f.type.startsWith('image/'));
+  document.getElementById('f-img').value='';
+  if(!files.length)return;
+  const room=MAX_IMGS-currentImgs.length;
+  if(room<=0){showToast('Maximum 4 photos per project','error');return;}
+  if(files.length>room)showToast(currentImgs.length===0?'Maximum 4 photos per project — extra files skipped':`Only ${room} more photo${room>1?'s':''} allowed — extra files skipped`,'error');
+  for(const f of files.slice(0,room)){
+    if(f.size>15*1024*1024){showToast(`"${f.name}" is too large (max 15 MB)`,'error');continue;}
+    try{currentImgs.push(await compressImage(f));}
+    catch(err){showToast(`Couldn't read "${f.name}"`,'error');}
+  }
+  renderImgGrid();
+}
+
+function renderImgGrid(){
+  document.getElementById('img-grid').innerHTML=currentImgs.map((src,i)=>`
+    <div class="img-slot">
+      <img src="${src}" alt="Photo ${i+1}">
+      ${i===0?'<span class="cover-badge">Cover</span>':`<button type="button" class="img-cover-btn" onclick="makeCover(${i})">Make cover</button>`}
+      <button type="button" class="img-x" onclick="removeImg(${i})" title="Remove photo">✕</button>
+    </div>`).join('');
+  document.getElementById('img-count').textContent=`(${currentImgs.length} of ${MAX_IMGS})`;
+  const z=document.getElementById('upload-zone');
+  z.style.display=currentImgs.length>=MAX_IMGS?'none':'flex';
+  z.classList.toggle('compact',currentImgs.length>0);
+}
+function removeImg(i){currentImgs.splice(i,1);renderImgGrid();}
+function makeCover(i){const [x]=currentImgs.splice(i,1);currentImgs.unshift(x);renderImgGrid();}
+function clearImgs(){currentImgs=[];document.getElementById('f-img').value='';renderImgGrid();}
+
+// DRAG DROP (multiple files)
 const uz=document.getElementById('upload-zone');
 uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
 uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
-uz.addEventListener('drop',e=>{
-  e.preventDefault();uz.classList.remove('drag');
-  const f=e.dataTransfer.files[0];
-  if(f&&f.type.startsWith('image/')){
-    const dt=new DataTransfer();dt.items.add(f);
-    document.getElementById('f-img').files=dt.files;
-    handleImg(document.getElementById('f-img'));
-  }
-});
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');handleImgs(e.dataTransfer.files);});
+
+// STORAGE METER (photos live in this browser's storage, ~5 MB limit)
+function updateStorageMeter(){
+  const el=document.getElementById('storage-meter');if(!el)return;
+  const used=(localStorage.getItem(DATA_KEY)||'').length/1e6;
+  const pct=Math.min(100,Math.round(used/5*100));
+  el.innerHTML=`Browser storage used: <strong>${used.toFixed(1)} MB</strong> of ~5 MB (${pct}%)`+(pct>=80?' — almost full, delete old photos or projects':'');
+  el.style.color=pct>=80?'#d97706':'var(--text3)';
+}
 
 // YOUTUBE PREVIEW
 function previewYt(url){
@@ -320,7 +358,7 @@ function openModal(){
   document.getElementById('f-tags').value='';
   document.getElementById('f-yt').value='';
   document.getElementById('yt-preview').classList.remove('show');
-  removeImg();
+  clearImgs();
   setType('image');
   document.getElementById('modal-bg').classList.add('open');
   document.body.style.overflow='hidden';
@@ -340,11 +378,10 @@ function editProject(id){
   if(p.type==='video'){
     document.getElementById('f-yt').value=p.ytUrl||'';
     previewYt(p.ytUrl||'');
-    removeImg();
+    clearImgs();
   } else {
     document.getElementById('f-yt').value='';
-    if(p.img){currentImg=p.img;showImgPreview(p.img,'Current image');}
-    else removeImg();
+    currentImgs=getProjectImages(p).slice(0,MAX_IMGS);renderImgGrid();
   }
   document.getElementById('modal-bg').classList.add('open');
   document.body.style.overflow='hidden';
@@ -369,13 +406,18 @@ function saveProject(){
     year,color:document.getElementById('f-color').value,
     tags:document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
     type:currentType,
-    img:currentType==='image'?currentImg:'',
+    images:currentType==='image'?[...currentImgs]:[],
+    img:currentType==='image'?(currentImgs[0]||''):'',
     ytUrl:currentType==='video'?ytUrl:'',
     ytThumb:currentType==='video'?getYtThumb(ytUrl)||'':'',
   };
   const editId=document.getElementById('edit-id').value;
-  if(editId){updateProject(editId,data);showToast('Project updated!','success');}
-  else{addProject(data);showToast('Project added!','success');}
+  try{
+    if(editId){updateProject(editId,data);showToast('Project updated!','success');}
+    else{addProject(data);showToast('Project added!','success');}
+  }catch(err){
+    showToast('Browser storage is full — remove a photo or delete an old project','error');return;
+  }
   closeModal();renderTable();
 }
 

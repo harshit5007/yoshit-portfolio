@@ -43,6 +43,7 @@
 .skill-chip span.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
 /* WORK PREVIEW */
 .work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.work-note{grid-column:1/-1;text-align:center;color:var(--text3);padding:3rem 0;font-size:.95rem}
 .work-card{position:relative;border-radius:18px;overflow:hidden;background:var(--bg2);box-shadow:0 6px 17px rgba(29,53,83,.07);border:1px solid var(--border);cursor:pointer;transition:transform .3s var(--ease),border-color .3s}
 .work-card:hover{transform:translateY(-5px);border-color:var(--border2)}
 .work-thumb{height:220px;position:relative;overflow:hidden;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:4rem;font-weight:800;color:rgba(255,255,255,.06)}
@@ -172,7 +173,7 @@
       <div><div class="label">Portfolio</div><div class="section-title">Selected <span class="hl">Work</span></div></div>
       <a href="pages/work.html" class="btn btn-outline">View All Work →</a>
     </div>
-    <div class="work-grid" id="home-work-grid"></div>
+    <div class="work-grid" id="home-work-grid"><p class="work-note">Loading projects…</p></div>
   </div>
 </section>
 
@@ -255,14 +256,20 @@
   </div>
 </footer>
 
+<script src="js/config.js"></script>
+<script src="js/supabase.js"></script>
 <script src="js/data.js"></script>
 <script src="js/main.js"></script>
 <script>
-function renderHomeWork(){
-  const projects = getProjects().slice(0,3);
-  document.getElementById('home-work-grid').innerHTML = projects.map(p => {
+async function renderHomeWork(){
+  const grid = document.getElementById('home-work-grid');
+  let projects = [];
+  try { projects = (await getProjects()).slice(0,3); }
+  catch(e) { console.error(e); grid.innerHTML = '<p class="work-note">Projects could not be loaded right now. Please refresh the page.</p>'; return; }
+  if(!projects.length){ grid.innerHTML = '<p class="work-note">New projects coming soon.</p>'; return; }
+  grid.innerHTML = projects.map(p => {
     const isVideo = p.type==='video';
-    const thumb = p.img ? p.img : (isVideo && p.ytUrl ? getYtThumb(p.ytUrl) : '');
+    const thumb = getProjectImages(p)[0] || (isVideo && p.ytUrl ? getYtThumb(p.ytUrl) : '');
     const bgStyle = `background:${p.color||'var(--bg3)'}`;
     return `<a href="pages/work.html" class="work-card reveal">
       <div class="work-thumb" style="${bgStyle}">

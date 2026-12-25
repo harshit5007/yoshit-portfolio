@@ -5,7 +5,7 @@
 //  NEVER paste the "service_role" / "secret" key here.
 // ─────────────────────────────────────────────────────────────
 window.PORTFOLIO_CONFIG = {
-  SUPABASE_URL: '',   // e.g. 'https://abcdefghijk.supabase.co'
-  SUPABASE_KEY: '',   // the "anon" / "publishable" key
+  SUPABASE_URL: 'https://vcweqymmtxrenzfxtsvz.supabase.co',   // e.g. 'https://abcdefghijk.supabase.co'
+  SUPABASE_KEY: 'sb_publishable_deSQ19TcillPq-wqcOLx7w_14Tsv9dV',   // the "anon" / "publishable" key
   BUCKET: 'portfolio' // photo storage bucket (created by supabase-setup.sql)
 };

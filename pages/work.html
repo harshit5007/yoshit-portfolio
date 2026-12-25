@@ -30,7 +30,7 @@
 .work-title{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:.5rem}
 .work-tags{display:flex;flex-wrap:wrap;gap:.35rem}
 .tag{font-size:.65rem;font-weight:500;padding:.18rem .55rem;border-radius:999px;background:var(--bg);color:var(--text3);border:1px solid var(--border)}
-.no-results{text-align:center;padding:5rem 0;color:var(--text3);font-size:.9rem}
+.no-results{grid-column:1/-1;text-align:center;padding:5rem 0;color:var(--text3);font-size:.9rem}
 
 /* YOUTUBE REDIRECT OVERLAY (shown on video card click) */
 .yt-overlay{position:fixed;inset:0;background:rgba(16,19,26,.75);z-index:3000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:2rem}
@@ -111,7 +111,7 @@
     <button class="filter-btn" data-cat="Video Editing">Video</button>
     <button class="filter-btn" data-cat="Graphic Design">Graphic</button>
   </div>
-  <div class="work-grid" id="work-grid"></div>
+  <div class="work-grid" id="work-grid"><div class="no-results">Loading projects…</div></div>
 </div></section>
 
 <!-- YouTube redirect overlay -->
@@ -153,17 +153,20 @@
   <p class="footer-copy">© 2024 Yoshit.</p>
 </div></div></footer>
 
+<script src="../js/config.js"></script>
+<script src="../js/supabase.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/main.js"></script>
 <script>
 let activeFilter='All';
+let allProjects=[];
 let currentYtUrl='';
 
 function renderWork(){
-  const projects=getProjects();
+  const projects=allProjects;
   const filtered=activeFilter==='All'?projects:projects.filter(p=>p.category===activeFilter);
   const grid=document.getElementById('work-grid');
-  if(!filtered.length){grid.innerHTML='<div class="no-results">No projects in this category yet.</div>';return;}
+  if(!filtered.length){grid.innerHTML='<div class="no-results">'+(activeFilter==='All'?'New projects coming soon.':'No projects in this category yet.')+'</div>';return;}
   grid.innerHTML=filtered.map(p=>{
     const isVideo=p.type==='video';
     const imgs=isVideo?[]:getProjectImages(p).slice(0,4);
@@ -200,7 +203,7 @@ document.querySelectorAll('.filter-btn').forEach(btn=>{
 
 // YouTube overlay
 function openYt(id){
-  const p=getProjects().find(x=>x.id==id);if(!p||!p.ytUrl)return;
+  const p=allProjects.find(x=>x.id==id);if(!p||!p.ytUrl)return;
   currentYtUrl=p.ytUrl;
   const thumb=getYtThumb(p.ytUrl)||'';
   document.getElementById('yt-thumb-img').src=thumb;
@@ -216,7 +219,7 @@ document.getElementById('yt-overlay').addEventListener('click',function(e){if(e.
 // Image gallery (up to 4 photos per project)
 let gImgs=[],gIdx=0,gTitle='';
 function openGallery(id,idx){
-  const p=getProjects().find(x=>x.id==id);if(!p)return;
+  const p=allProjects.find(x=>x.id==id);if(!p)return;
   gImgs=getProjectImages(p).slice(0,4);if(!gImgs.length)return;
   gTitle=p.title;gIdx=Math.min(Math.max(idx||0,0),gImgs.length-1);
   renderGallery();
@@ -249,7 +252,12 @@ lbEl.addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-touchX;touchX=null;
   if(Math.abs(dx)>50)lbStep(dx<0?1:-1);
 },{passive:true});
-renderWork();
+async function loadProjects(){
+  try{ allProjects=await getProjects(); }
+  catch(e){ console.error(e); document.getElementById('work-grid').innerHTML='<div class="no-results">Projects could not be loaded right now. Please refresh the page.</div>'; return; }
+  renderWork();
+}
+loadProjects();
 </script>
 </body>
 </html>

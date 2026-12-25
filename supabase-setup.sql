@@ -13,7 +13,7 @@ returns boolean
 language sql
 stable
 as $$
-  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('harshitk5859@gmail.com');   -- <<< EDIT THIS >>>
+  select lower(coalesce(auth.jwt() ->> 'email', '')) = lower('YOUR_ADMIN_EMAIL');   -- <<< EDIT THIS >>>
 $$;
 
 -- 2) Table that stores your projects

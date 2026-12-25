@@ -88,7 +88,14 @@ body{background:var(--bg)}
 .img-x{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;background:rgba(16,19,26,.78);color:#fff;font-size:.65rem;border:none;cursor:pointer;line-height:1}
 .img-x:hover{background:#d93025}
 .upload-zone.compact{min-height:88px}
-.storage-meter{font-size:.75rem;margin-top:.85rem}
+.storage-meter{font-size:.75rem;margin-top:.85rem;color:var(--text3)}
+.setup-note{background:#fff7e6;border:1px solid #f5d38a;color:#7a5200;border-radius:14px;padding:1rem 1.1rem;font-size:.85rem;line-height:1.6}
+.setup-note code{background:rgba(0,0,0,.06);padding:.05rem .35rem;border-radius:5px;font-size:.8rem}
+.topbar-user{font-size:.72rem;color:var(--text3)}
+.import-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:1rem 1.25rem;margin-bottom:1.5rem;font-size:.9rem}
+.import-banner[hidden]{display:none}
+.import-actions{display:flex;gap:.6rem}
+.import-actions .btn{padding:.5rem 1.1rem;font-size:.8rem}
 @media(max-width:760px){.img-grid{grid-template-columns:repeat(2,1fr)}}
 /* YT INPUT */
 .yt-section{display:none}
@@ -108,10 +115,14 @@ body{background:var(--bg)}
   <div class="login-box">
     <div class="login-logo">Yoshit<span>.</span></div>
     <div class="login-sub">Admin Panel</div>
-    <div class="login-fields">
-      <input type="text" id="lu" placeholder="Username" autocomplete="off">
-      <input type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
-      <button class="btn btn-accent" style="justify-content:center" onclick="doLogin()">Sign In →</button>
+    <div class="login-fields" id="login-fields">
+      <input type="email" id="lu" placeholder="Admin email" autocomplete="username">
+      <input type="password" id="lp" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="btn btn-accent" id="login-btn" style="justify-content:center" onclick="doLogin()">Sign In →</button>
+    </div>
+    <div class="setup-note" id="setup-note" style="display:none">
+      <strong>Supabase isn't connected yet.</strong><br>
+      Open <code>js/config.js</code>, paste your Project URL and key, then reload this page. Full steps are in <code>SETUP.md</code>.
     </div>
     
   </div>
@@ -122,6 +133,7 @@ body{background:var(--bg)}
   <div class="topbar">
     <div class="topbar-logo">Yoshit<span>.</span> <span style="font-size:.72rem;color:var(--text3);font-family:var(--font-body);font-weight:400;margin-left:.4rem">Admin</span></div>
     <div class="topbar-right">
+      <span class="topbar-user" id="admin-email"></span>
       <a href="../index.html" target="_blank">↗ View Site</a>
       <button class="topbar-logout" onclick="doLogout()">Sign Out</button>
     </div>
@@ -135,6 +147,13 @@ body{background:var(--bg)}
       <div class="stat"><div class="stat-n" id="st-total">0</div><div class="stat-l">Total Projects</div></div>
       <div class="stat"><div class="stat-n" id="st-videos">0</div><div class="stat-l">Videos</div></div>
       <div class="stat"><div class="stat-n" id="st-images">0</div><div class="stat-l">Design Projects</div></div>
+    </div>
+    <div class="import-banner" id="import-banner" hidden>
+      <span id="import-text"></span>
+      <span class="import-actions">
+        <button class="btn btn-accent" id="import-btn" onclick="importLegacy()">Move online</button>
+        <button class="btn btn-outline" onclick="dismissImport()">No thanks</button>
+      </span>
     </div>
     <div class="ptable">
       <div class="ptable-head"><div>Preview</div><div>Project</div><div>Type</div><div>Year</div><div>Actions</div></div>
@@ -201,233 +220,334 @@ body{background:var(--bg)}
 
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
-      <button class="btn btn-accent" onclick="saveProject()">Save Project →</button>
+      <button class="btn btn-accent" id="save-btn" onclick="saveProject()">Save Project →</button>
     </div>
   </div>
 </div>
 
+<script src="../js/config.js"></script>
+<script src="../js/supabase.js"></script>
 <script src="../js/data.js"></script>
 <script src="../js/main.js"></script>
 <script>
-// AUTH
-function doLogin(){
-  const u=document.getElementById('lu').value.trim();
-  const p=document.getElementById('lp').value.trim();
-  if(u==='harshit'&&p==='Harshit@5859'){
-    document.getElementById('login-screen').style.display='none';
-    document.getElementById('admin-panel').style.display='block';
-    renderTable();
-  } else showToast('Wrong credentials. Try admin / admin123','error');
-}
-function doLogout(){
-  document.getElementById('admin-panel').style.display='none';
-  document.getElementById('login-screen').style.display='flex';
-  document.getElementById('lu').value='';document.getElementById('lp').value='';
+// ───────── ADMIN ─────────
+const LEGACY_KEY = 'yoshit_projects_v2';   // where the OLD admin saved projects (inside this browser)
+const MAX_IMGS = 4;
+let projectsCache = [];
+let originalImages = [];                   // photos the project had when the editor was opened
+let currentImgs = [];                      // {url} = already online · {blob, preview} = new, not uploaded yet
+let currentType = 'image';
+let saving = false;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function friendlyError(err){
+  const m = (err && err.message) || String(err);
+  if(/row-level security|not allowed|permission denied/i.test(m)) return 'Not allowed — check that the admin email in supabase-setup.sql is the one you logged in with.';
+  if(/bucket not found/i.test(m)) return 'Photo bucket not found — run supabase-setup.sql in Supabase first.';
+  if(/failed to fetch|networkerror|load failed/i.test(m)) return 'Network problem — check your internet and try again.';
+  return m;
 }
 
-// RENDER TABLE
-function renderTable(){
-  updateStorageMeter();
-  const projects=getProjects();
-  document.getElementById('st-total').textContent=projects.length;
-  document.getElementById('st-videos').textContent=projects.filter(p=>p.type==='video').length;
-  document.getElementById('st-images').textContent=projects.filter(p=>p.type!=='video').length;
-  const list=document.getElementById('plist');
-  if(!projects.length){list.innerHTML='<div class="empty">No projects yet. Add your first one!</div>';return;}
-  list.innerHTML=projects.map(p=>{
-    const isVid=p.type==='video';
-    const photos=getProjectImages(p);
-    const thumbSrc=photos[0]||(isVid&&p.ytUrl?getYtThumb(p.ytUrl):'');
-    const thumbEl=thumbSrc
-      ?`<img class="row-thumb" src="${thumbSrc}" alt="${p.title}">`
-      :`<div class="row-thumb-ph" style="background:${p.color||'#1a1a2e'}">${p.title.slice(0,2).toUpperCase()}</div>`;
-    const typeBadge=isVid
-      ?`<span class="row-type type-vid">▶ Video</span>`
-      :`<span class="row-type type-img">🖼 ${photos.length?photos.length+' photo'+(photos.length===1?'':'s'):'Image'}</span>`;
-    return `<div class="ptable-row">
-      <div>${thumbEl}</div>
-      <div><div class="row-title">${p.title}</div><div class="row-cat">${p.category} · ${p.year}</div></div>
-      <div>${typeBadge}</div>
-      <div style="font-size:.78rem;color:var(--text3)">${p.year}</div>
-      <div class="row-acts">
-        <button class="act-btn edit-btn" onclick="editProject(${p.id})">Edit</button>
-        <button class="act-btn del-btn" onclick="confirmDel(${p.id},'${p.title.replace(/'/g,"\\'")}')">Del</button>
-      </div>
-    </div>`;
-  }).join('');
+// ── AUTH (real Supabase login — no password stored in this file) ──
+function showPanel(session){
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('admin-panel').style.display = 'block';
+  document.getElementById('admin-email').textContent = (session && session.user && session.user.email) || '';
+  document.getElementById('storage-meter').textContent = 'Projects and photos are stored online on Supabase (free plan: 1 GB of photos).';
+  renderTable();
+}
+function showLogin(){
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+}
+async function doLogin(){
+  if(!IS_CONFIGURED) return;
+  const email = document.getElementById('lu').value.trim();
+  const pass = document.getElementById('lp').value;
+  if(!email || !pass){ showToast('Enter your email and password', 'error'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  const { data, error } = await db.auth.signInWithPassword({ email, password: pass });
+  btn.disabled = false; btn.textContent = 'Sign In →';
+  if(error){ showToast('Wrong email or password', 'error'); return; }
+  document.getElementById('lp').value = '';
+  showPanel(data.session);
+}
+async function doLogout(){
+  if(db) await db.auth.signOut();
+  document.getElementById('lu').value = ''; document.getElementById('lp').value = '';
+  showLogin();
+}
+async function initAuth(){
+  if(!IS_CONFIGURED){
+    document.getElementById('login-fields').style.display = 'none';
+    document.getElementById('setup-note').style.display = 'block';
+    return;
+  }
+  const { data } = await db.auth.getSession();
+  if(data.session) showPanel(data.session);
 }
 
-// TYPE TOGGLE
-let currentType='image';
+// ── PROJECT TABLE ──
+async function renderTable(){
+  const list = document.getElementById('plist');
+  list.innerHTML = '<div class="empty">Loading…</div>';
+  try { projectsCache = await getProjects(); }
+  catch(err){ console.error(err); list.innerHTML = '<div class="empty">Could not load projects — ' + esc(friendlyError(err)) + '</div>'; return; }
+  const projects = projectsCache;
+  document.getElementById('st-total').textContent = projects.length;
+  document.getElementById('st-videos').textContent = projects.filter(p => p.type === 'video').length;
+  document.getElementById('st-images').textContent = projects.filter(p => p.type !== 'video').length;
+  if(!projects.length){
+    list.innerHTML = '<div class="empty">No projects yet. Click “+ Add Project” to add your first one!</div>';
+  } else {
+    list.innerHTML = projects.map(p => {
+      const isVid = p.type === 'video';
+      const photos = getProjectImages(p);
+      const thumbSrc = photos[0] || (isVid && p.ytUrl ? getYtThumb(p.ytUrl) : '');
+      const thumbEl = thumbSrc
+        ? `<img class="row-thumb" src="${esc(thumbSrc)}" alt="${esc(p.title)}">`
+        : `<div class="row-thumb-ph" style="background:${esc(p.color || '#1a1a2e')}">${esc(p.title.slice(0, 2).toUpperCase())}</div>`;
+      const typeBadge = isVid
+        ? `<span class="row-type type-vid">▶ Video</span>`
+        : `<span class="row-type type-img">🖼 ${photos.length ? photos.length + ' photo' + (photos.length === 1 ? '' : 's') : 'Image'}</span>`;
+      return `<div class="ptable-row">
+        <div>${thumbEl}</div>
+        <div><div class="row-title">${esc(p.title)}</div><div class="row-cat">${esc(p.category)} · ${esc(p.year)}</div></div>
+        <div>${typeBadge}</div>
+        <div style="font-size:.78rem;color:var(--text3)">${esc(p.year)}</div>
+        <div class="row-acts">
+          <button class="act-btn edit-btn" onclick="editProject(${p.id})">Edit</button>
+          <button class="act-btn del-btn" onclick="confirmDel(${p.id})">Del</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+  checkLegacy();
+}
+
+// ── TYPE TOGGLE ──
 function setType(t){
-  currentType=t;
-  document.getElementById('type-img-btn').classList.toggle('active',t==='image');
-  document.getElementById('type-vid-btn').classList.toggle('active',t==='video');
-  document.getElementById('img-section').style.display=t==='image'?'block':'none';
-  document.getElementById('yt-section').classList.toggle('show',t==='video');
+  currentType = t;
+  document.getElementById('type-img-btn').classList.toggle('active', t === 'image');
+  document.getElementById('type-vid-btn').classList.toggle('active', t === 'video');
+  document.getElementById('img-section').style.display = t === 'image' ? 'block' : 'none';
+  document.getElementById('yt-section').classList.toggle('show', t === 'video');
 }
 
-// IMAGES (up to 4 per project)
-const MAX_IMGS=4;
-let currentImgs=[];
-
-// Shrinks a photo (max 1200px, JPEG) so several fit in browser storage
-function compressImage(file,maxDim=1200,quality=0.8){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onerror=reject;
-    reader.onload=e=>{
-      const img=new Image();
-      img.onerror=reject;
-      img.onload=()=>{
-        const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
-        const w=Math.round(img.width*scale),h=Math.round(img.height*scale);
-        const c=document.createElement('canvas');c.width=w;c.height=h;
-        const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);
-        resolve(c.toDataURL('image/jpeg',quality));
-      };
-      img.src=e.target.result;
+// ── PHOTOS (up to 4 per project) ──
+// Shrinks a photo (max 1600px, JPEG) so pages load fast and storage lasts
+function compressImage(file, maxDim = 1600, quality = 0.85){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Not a readable image')); };
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? resolve(b) : reject(new Error('Could not compress image')), 'image/jpeg', quality);
     };
-    reader.readAsDataURL(file);
+    img.src = url;
   });
 }
-
 async function handleImgs(fileList){
-  const files=[...fileList].filter(f=>f.type.startsWith('image/'));
-  document.getElementById('f-img').value='';
-  if(!files.length)return;
-  const room=MAX_IMGS-currentImgs.length;
-  if(room<=0){showToast('Maximum 4 photos per project','error');return;}
-  if(files.length>room)showToast(currentImgs.length===0?'Maximum 4 photos per project — extra files skipped':`Only ${room} more photo${room>1?'s':''} allowed — extra files skipped`,'error');
-  for(const f of files.slice(0,room)){
-    if(f.size>15*1024*1024){showToast(`"${f.name}" is too large (max 15 MB)`,'error');continue;}
-    try{currentImgs.push(await compressImage(f));}
-    catch(err){showToast(`Couldn't read "${f.name}"`,'error');}
+  const files = [...fileList].filter(f => f.type.startsWith('image/'));
+  document.getElementById('f-img').value = '';
+  if(!files.length) return;
+  const room = MAX_IMGS - currentImgs.length;
+  if(room <= 0){ showToast('Maximum 4 photos per project', 'error'); return; }
+  if(files.length > room) showToast(currentImgs.length === 0 ? 'Maximum 4 photos per project — extra files skipped' : `Only ${room} more photo${room > 1 ? 's' : ''} allowed — extra files skipped`, 'error');
+  for(const f of files.slice(0, room)){
+    if(f.size > 25 * 1024 * 1024){ showToast(`"${f.name}" is too large (max 25 MB)`, 'error'); continue; }
+    try { const blob = await compressImage(f); currentImgs.push({ blob, preview: URL.createObjectURL(blob) }); }
+    catch(err){ showToast(`Couldn't read "${f.name}" (use JPG, PNG or WEBP)`, 'error'); }
   }
   renderImgGrid();
 }
-
 function renderImgGrid(){
-  document.getElementById('img-grid').innerHTML=currentImgs.map((src,i)=>`
+  document.getElementById('img-grid').innerHTML = currentImgs.map((it, i) => `
     <div class="img-slot">
-      <img src="${src}" alt="Photo ${i+1}">
-      ${i===0?'<span class="cover-badge">Cover</span>':`<button type="button" class="img-cover-btn" onclick="makeCover(${i})">Make cover</button>`}
+      <img src="${esc(it.preview || it.url)}" alt="Photo ${i + 1}">
+      ${i === 0 ? '<span class="cover-badge">Cover</span>' : `<button type="button" class="img-cover-btn" onclick="makeCover(${i})">Make cover</button>`}
       <button type="button" class="img-x" onclick="removeImg(${i})" title="Remove photo">✕</button>
     </div>`).join('');
-  document.getElementById('img-count').textContent=`(${currentImgs.length} of ${MAX_IMGS})`;
-  const z=document.getElementById('upload-zone');
-  z.style.display=currentImgs.length>=MAX_IMGS?'none':'flex';
-  z.classList.toggle('compact',currentImgs.length>0);
+  document.getElementById('img-count').textContent = `(${currentImgs.length} of ${MAX_IMGS})`;
+  const z = document.getElementById('upload-zone');
+  z.style.display = currentImgs.length >= MAX_IMGS ? 'none' : 'flex';
+  z.classList.toggle('compact', currentImgs.length > 0);
 }
-function removeImg(i){currentImgs.splice(i,1);renderImgGrid();}
-function makeCover(i){const [x]=currentImgs.splice(i,1);currentImgs.unshift(x);renderImgGrid();}
-function clearImgs(){currentImgs=[];document.getElementById('f-img').value='';renderImgGrid();}
+function removeImg(i){ const [x] = currentImgs.splice(i, 1); if(x && x.preview) URL.revokeObjectURL(x.preview); renderImgGrid(); }
+function makeCover(i){ const [x] = currentImgs.splice(i, 1); currentImgs.unshift(x); renderImgGrid(); }
+function clearImgs(){ currentImgs.forEach(x => x.preview && URL.revokeObjectURL(x.preview)); currentImgs = []; document.getElementById('f-img').value = ''; renderImgGrid(); }
 
 // DRAG DROP (multiple files)
-const uz=document.getElementById('upload-zone');
-uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('drag')});
-uz.addEventListener('dragleave',()=>uz.classList.remove('drag'));
-uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('drag');handleImgs(e.dataTransfer.files);});
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag'));
+uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('drag'); handleImgs(e.dataTransfer.files); });
 
-// STORAGE METER (photos live in this browser's storage, ~5 MB limit)
-function updateStorageMeter(){
-  const el=document.getElementById('storage-meter');if(!el)return;
-  const used=(localStorage.getItem(DATA_KEY)||'').length/1e6;
-  const pct=Math.min(100,Math.round(used/5*100));
-  el.innerHTML=`Browser storage used: <strong>${used.toFixed(1)} MB</strong> of ~5 MB (${pct}%)`+(pct>=80?' — almost full, delete old photos or projects':'');
-  el.style.color=pct>=80?'#d97706':'var(--text3)';
-}
-
-// YOUTUBE PREVIEW
+// ── YOUTUBE PREVIEW ──
 function previewYt(url){
-  const thumb=getYtThumb(url);
-  const prev=document.getElementById('yt-preview');
-  if(thumb){document.getElementById('yt-prev-img').src=thumb;prev.classList.add('show');}
-  else{prev.classList.remove('show');}
+  const thumb = getYtThumb(url);
+  const prev = document.getElementById('yt-preview');
+  if(thumb){ document.getElementById('yt-prev-img').src = thumb; prev.classList.add('show'); }
+  else { prev.classList.remove('show'); }
 }
 
-// MODAL OPEN/CLOSE
+// ── MODAL OPEN/CLOSE ──
 function openModal(){
-  document.getElementById('edit-id').value='';
-  document.getElementById('modal-title').textContent='Add Project';
-  document.getElementById('f-title').value='';
-  document.getElementById('f-cat').value='Graphic Design';
-  document.getElementById('f-year').value=new Date().getFullYear();
-  document.getElementById('f-color').value='#1a1a2e';
-  document.getElementById('f-desc').value='';
-  document.getElementById('f-tags').value='';
-  document.getElementById('f-yt').value='';
+  originalImages = [];
+  document.getElementById('edit-id').value = '';
+  document.getElementById('modal-title').textContent = 'Add Project';
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-cat').value = 'Graphic Design';
+  document.getElementById('f-year').value = new Date().getFullYear();
+  document.getElementById('f-color').value = '#1a1a2e';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-tags').value = '';
+  document.getElementById('f-yt').value = '';
   document.getElementById('yt-preview').classList.remove('show');
   clearImgs();
   setType('image');
   document.getElementById('modal-bg').classList.add('open');
-  document.body.style.overflow='hidden';
+  document.body.style.overflow = 'hidden';
 }
-
 function editProject(id){
-  const p=getProjects().find(x=>x.id==id);if(!p)return;
-  document.getElementById('edit-id').value=p.id;
-  document.getElementById('modal-title').textContent='Edit Project';
-  document.getElementById('f-title').value=p.title;
-  document.getElementById('f-cat').value=p.category;
-  document.getElementById('f-year').value=p.year;
-  document.getElementById('f-color').value=p.color||'#1a1a2e';
-  document.getElementById('f-desc').value=p.description;
-  document.getElementById('f-tags').value=(p.tags||[]).join(', ');
-  setType(p.type||'image');
-  if(p.type==='video'){
-    document.getElementById('f-yt').value=p.ytUrl||'';
-    previewYt(p.ytUrl||'');
-    clearImgs();
+  const p = projectsCache.find(x => x.id == id); if(!p) return;
+  document.getElementById('edit-id').value = p.id;
+  document.getElementById('modal-title').textContent = 'Edit Project';
+  document.getElementById('f-title').value = p.title;
+  document.getElementById('f-cat').value = p.category;
+  document.getElementById('f-year').value = p.year;
+  document.getElementById('f-color').value = p.color || '#1a1a2e';
+  document.getElementById('f-desc').value = p.description;
+  document.getElementById('f-tags').value = (p.tags || []).join(', ');
+  setType(p.type || 'image');
+  clearImgs();
+  originalImages = [];
+  if(p.type === 'video'){
+    document.getElementById('f-yt').value = p.ytUrl || '';
+    previewYt(p.ytUrl || '');
   } else {
-    document.getElementById('f-yt').value='';
-    currentImgs=getProjectImages(p).slice(0,MAX_IMGS);renderImgGrid();
+    document.getElementById('f-yt').value = '';
+    originalImages = getProjectImages(p).slice(0, MAX_IMGS);
+    currentImgs = originalImages.map(url => ({ url }));
+    renderImgGrid();
   }
   document.getElementById('modal-bg').classList.add('open');
-  document.body.style.overflow='hidden';
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){ document.getElementById('modal-bg').classList.remove('open'); document.body.style.overflow = ''; }
+document.getElementById('modal-bg').addEventListener('click', e => { if(e.target === document.getElementById('modal-bg')) closeModal(); });
+
+// ── SAVE (uploads new photos, then saves the project) ──
+async function saveProject(){
+  if(saving) return;
+  const title = document.getElementById('f-title').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const year = document.getElementById('f-year').value.trim();
+  if(!title || !desc || !year){ showToast('Please fill in required fields (*)', 'error'); return; }
+  const ytUrl = document.getElementById('f-yt').value.trim();
+  if(currentType === 'video' && !ytUrl){ showToast('Please enter a YouTube URL for video projects', 'error'); return; }
+
+  saving = true;
+  const btn = document.getElementById('save-btn');
+  const setBtn = t => { btn.textContent = t; };
+  btn.disabled = true; setBtn('Saving…');
+  const uploaded = [];                      // files uploaded during THIS save (cleaned up if something fails)
+  try {
+    const images = [];
+    if(currentType === 'image'){
+      const total = currentImgs.filter(i => i.blob).length; let n = 0;
+      for(const it of currentImgs){
+        if(it.blob){ n++; setBtn(`Uploading photo ${n} of ${total}…`); const url = await uploadImage(it.blob); uploaded.push(url); images.push(url); }
+        else images.push(it.url);
+      }
+    }
+    setBtn('Saving…');
+    const data = {
+      title, description: desc, category: document.getElementById('f-cat').value, year,
+      color: document.getElementById('f-color').value,
+      tags: document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean),
+      type: currentType, images, img: images[0] || '', ytUrl: currentType === 'video' ? ytUrl : ''
+    };
+    const editId = document.getElementById('edit-id').value;
+    if(editId){
+      await updateProject(editId, data);
+      await deleteImages(originalImages.filter(u => !images.includes(u)));   // photos you removed
+      showToast('Project updated!', 'success');
+    } else {
+      await addProject(data);
+      showToast('Project added!', 'success');
+    }
+    closeModal();
+    await renderTable();
+  } catch(err){
+    console.error(err);
+    try { await deleteImages(uploaded); } catch(e){}      // don't leave orphan files behind
+    showToast(friendlyError(err), 'error');
+  } finally {
+    saving = false; btn.disabled = false; setBtn('Save Project →');
+  }
 }
 
-function closeModal(){document.getElementById('modal-bg').classList.remove('open');document.body.style.overflow='';}
-document.getElementById('modal-bg').addEventListener('click',e=>{if(e.target===document.getElementById('modal-bg'))closeModal();});
-
-// SAVE
-function saveProject(){
-  const title=document.getElementById('f-title').value.trim();
-  const desc=document.getElementById('f-desc').value.trim();
-  const year=document.getElementById('f-year').value.trim();
-  if(!title||!desc||!year){showToast('Please fill in required fields (*)','error');return;}
-  if(currentType==='video'&&!document.getElementById('f-yt').value.trim()){
-    showToast('Please enter a YouTube URL for video projects','error');return;
-  }
-  const ytUrl=document.getElementById('f-yt').value.trim();
-  const data={
-    title,description:desc,
-    category:document.getElementById('f-cat').value,
-    year,color:document.getElementById('f-color').value,
-    tags:document.getElementById('f-tags').value.split(',').map(t=>t.trim()).filter(Boolean),
-    type:currentType,
-    images:currentType==='image'?[...currentImgs]:[],
-    img:currentType==='image'?(currentImgs[0]||''):'',
-    ytUrl:currentType==='video'?ytUrl:'',
-    ytThumb:currentType==='video'?getYtThumb(ytUrl)||'':'',
-  };
-  const editId=document.getElementById('edit-id').value;
-  try{
-    if(editId){updateProject(editId,data);showToast('Project updated!','success');}
-    else{addProject(data);showToast('Project added!','success');}
-  }catch(err){
-    showToast('Browser storage is full — remove a photo or delete an old project','error');return;
-  }
-  closeModal();renderTable();
+async function confirmDel(id){
+  const p = projectsCache.find(x => x.id == id); if(!p) return;
+  if(!confirm(`Delete "${p.title}"? This can't be undone.`)) return;
+  try {
+    await deleteProject(id);
+    await deleteImages(getProjectImages(p));
+    showToast('Project deleted.');
+    await renderTable();
+  } catch(err){ console.error(err); showToast(friendlyError(err), 'error'); }
 }
 
-function confirmDel(id,name){
-  if(confirm(`Delete "${name}"? This can't be undone.`)){
-    deleteProject(id);renderTable();showToast('Project deleted.');
-  }
+// ── MOVE OLD PROJECTS (saved in this browser by the previous version) ONLINE ──
+function importedIds(){ try { return JSON.parse(localStorage.getItem('yoshit_imported_ids') || '[]'); } catch(e){ return []; } }
+function getLegacyProjects(){
+  if(localStorage.getItem('yoshit_import_done')) return [];
+  const done = importedIds();
+  try { return JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]').filter(p => p && p.id > 1000000 && !done.includes(p.id)); }
+  catch(e){ return []; }
+}
+function checkLegacy(){
+  const n = getLegacyProjects().length, el = document.getElementById('import-banner');
+  if(!n){ el.hidden = true; return; }
+  document.getElementById('import-text').textContent = `Found ${n} project${n > 1 ? 's' : ''} saved in this browser by the old version of the admin. Move ${n > 1 ? 'them' : 'it'} online now?`;
+  el.hidden = false;
+}
+function dismissImport(){ localStorage.setItem('yoshit_import_done', '1'); document.getElementById('import-banner').hidden = true; }
+async function importLegacy(){
+  const list = getLegacyProjects();
+  const btn = document.getElementById('import-btn'); btn.disabled = true;
+  let done = 0;
+  try {
+    for(const p of list){
+      showToast(`Importing ${done + 1} of ${list.length}: ${p.title}`);
+      const urls = [];
+      for(const src of getProjectImages(p).slice(0, MAX_IMGS)){
+        if(src.startsWith('data:')){ const blob = await (await fetch(src)).blob(); urls.push(await uploadImage(blob)); }
+        else urls.push(src);
+      }
+      await addProject({ title: p.title, description: p.description || '', category: p.category || 'Graphic Design', year: p.year || '', color: p.color || '#182332', tags: p.tags || [], type: p.type || 'image', images: urls, img: urls[0] || '', ytUrl: p.ytUrl || '' });
+      localStorage.setItem('yoshit_imported_ids', JSON.stringify(importedIds().concat(p.id)));
+      done++;
+    }
+    localStorage.setItem('yoshit_import_done', '1');
+    showToast(`Moved ${done} project${done > 1 ? 's' : ''} online ✓`, 'success');
+    await renderTable();
+  } catch(err){
+    console.error(err);
+    showToast(`Stopped after ${done}: ${friendlyError(err)}`, 'error');
+    checkLegacy();
+  } finally { btn.disabled = false; }
 }
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+initAuth();
 </script>
 </body>
 </html>
